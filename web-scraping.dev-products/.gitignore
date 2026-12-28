@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local database
+*.sqlite
+*.db
+*.sqlite-wal
+*.sqlite-shm
+
+# OS / Editor
+.DS_Store
+.vscode/
+
