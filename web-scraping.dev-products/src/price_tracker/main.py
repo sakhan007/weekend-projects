@@ -10,14 +10,20 @@ def main() -> None:
             )
     logger = logging.getLogger(__name__)
     conn = get_connection("products.sqlite")
+
+
     try:
         init_db(conn)
-        scrape_all_products(conn)
-        #if not products:
-        #    raise ValueError("No products found, layout may have been changed")
-        #save_products(conn, products)
-        # print(f"Saved {len(products)} product records to products.sqlite.")
-        logger.info("Saved %d product records to products.sqlite.", len(products))
+        #single_page = scrape_all_products()
+        total_saved = 0
+        for page_products in scrape_all_products():
+            if page_products:
+                save_products(conn, page_products)
+                total_saved += len(page_products)
+                logger.info("Saved %d from current page.", len(page_products))
+        if total_saved == 0:
+            raise ValueError("No product is Found. Layout may have changed.")
+        logger.info("Finished. Saved %d total product records to products.sqlite.", total_saved)
     finally:
         conn.close()
 
