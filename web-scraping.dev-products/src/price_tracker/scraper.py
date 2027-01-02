@@ -3,6 +3,7 @@ import httpx2
 import logging
 from bs4 import BeautifulSoup
 import time
+from decimal import Decimal
 
 START_URL = "https://web-scraping.dev/products"
 logger = logging.getLogger(__name__)
@@ -28,7 +29,11 @@ def fetch_with_retry(url:str, timeout: float = 5.0, max_retries: int = 3) -> htt
             wait = 2 ** (attempt - 1)
             logger.warning("Attempt %d/%d failed for %s (%s). Retrying in %ds...", attempt, max_retries, url, ex, wait)
             time.sleep(wait)                                                                       
-                                                                                    
+
+# converting price in $(decimal) in to cents(integer)
+def to_cents(price_str:str) -> int:
+    d = Decimal(price_str.replace("$", "").replace(",", "").strip())
+    return int(d * 100)                                                                                    
                                                                                     
 def parse_page(html: bytes, page_url: str) -> tuple[list[dict], str | None]:
     soup = BeautifulSoup(html, "html.parser")
@@ -60,7 +65,8 @@ def parse_page(html: bytes, page_url: str) -> tuple[list[dict], str | None]:
                 "url": urljoin(page_url,link_tag["href"]),
                 "image_url": urljoin(page_url,img_tag["src"]) if img_tag and img_tag.get('src') else None,
                 "description": desc_tag.get_text(strip=True) if desc_tag else None,
-                "price": float(price_tag.get_text(strip=True)),
+                #"price": float(price_tag.get_text(strip=True)),
+                "price" : to_cents(price_tag.get_text(strip=True)),
             }
         )
  
