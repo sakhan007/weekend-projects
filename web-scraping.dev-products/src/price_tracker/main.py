@@ -16,14 +16,20 @@ def main() -> None:
         init_db(conn)
         #single_page = scrape_all_products()
         total_saved = 0
-        for page_products in scrape_all_products():
-            if page_products:
-                save_products(conn, page_products)
-                total_saved += len(page_products)
-                logger.info("Saved %d from current page.", len(page_products))
-        if total_saved == 0:
-            raise ValueError("No product is Found. Layout may have changed.")
-        logger.info("Finished. Saved %d total product records to products.sqlite.", total_saved)
+        failed_pages = []
+        for page_products, page_url in scrape_all_products():
+            if not page_products:
+                failed_pages.append(page_url)
+                continue
+            save_products(conn, page_products)
+            total_saved += len(page_products)
+            logger.info("Saved %d from current page.", len(page_products))
+            
+        if failed_pages or total_saved == 0:
+            logger.error("Error, incomplete run. Saved %d. Failed pages: %s", total_saved, failed_pages)
+            raise SystemExit(1)
+            #raise ValueError("No product is Found. Layout may have changed.")
+        logger.info("Finished. Saved %d total product records.", total_saved)
     finally:
         conn.close()
 

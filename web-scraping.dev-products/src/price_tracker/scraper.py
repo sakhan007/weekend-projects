@@ -102,9 +102,10 @@ def scrape_all_products(start_url: str = START_URL, delay: float = 1.0): # -> li
         #response.raise_for_status()
         response = fetch_with_retry(next_url, timeout=5.0)
 
+        page_url = next_url
         page_products, next_url = parse_page(response.content, next_url) 
         # each single page scrap will have to saved first.
-        yield page_products
+        yield page_products, page_url
 
         if next_url and next_url not in visited:
             time.sleep(delay)
